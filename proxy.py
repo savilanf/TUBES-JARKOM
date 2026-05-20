@@ -2,31 +2,30 @@ import socket
 import threading
 import time
 
-# CONFIGURASI PROXY
+# TIPS PAS DEMO: Ubah TARGET_WEB_SERVER_IP ke IP laptop Chila (Web Server) di Lab!
 TARGET_WEB_SERVER_IP = "127.0.0.1"       # IP laptop Chila (Web Server)
-TARGET_WEB_SERVER_PORT = 8000            # Port TCP Web Server [cite: 31]
-TARGET_UDP_SERVER_PORT = 9000            # Port UDP Web Server [cite: 31]
+TARGET_WEB_SERVER_PORT = 8000            # Port TCP Web Server
+TARGET_UDP_SERVER_PORT = 9000            # Port UDP Web Server (Sesuai modul wajib 9000)
 
-PROXY_IP = "0.0.0.0"                     # TETAPKAN "0.0.0.0" agar Proxy mau menerima koneksi dari laptop client Arrum
-PROXY_TCP_PORT = 8080                    # Port TCP Proxy Server [cite: 26]
-PROXY_UDP_PORT = 9000                # Port UDP Proxy Server [cite: 31]
-
+PROXY_IP = "0.0.0.0"                     # Menerima koneksi dari luar (Laptop Arrum)
+PROXY_TCP_PORT = 8080                    # Port TCP Proxy Server
+PROXY_UDP_PORT = 9000                    # UDP Proxy mendengarkan di port 9000
 BUFFER_SIZE = 4096
 
 CACHE = {}
 CACHE_LOCK = threading.Lock()
 
-def log_proxy(protocol, client_addr, target_ip, status, size, duration):
-    print(f"[PROXY] [{protocol}] Client: {client_addr} -> TARGET: {target_ip} | Status: {status} | Size: {size}B | Time: {duration:.4f}s")
+def log_proxy(client_ip, url, status, process_time):
+    """Format Log Standar Langkah 3 & 4: IP Client, URL, Status Cache, Waktu Respons"""
+    print(f"[PROXY LOG] Client IP: {client_ip} | URL: {url} | Cache: {status} | Waktu Respons: {process_time*1000:.2f} ms")
 
-# HANDLER TCP
 def handle_tcp_client(client_socket, client_addr):
     start_time = time.time()
     server_socket = None
+    url = "UNKNOWN"
     
     try:
         client_socket.settimeout(5)
-        
         request = client_socket.recv(BUFFER_SIZE)
         if not request:
             return
@@ -35,14 +34,17 @@ def handle_tcp_client(client_socket, client_addr):
             first_line = request.decode('utf-8', errors='ignore').split('\r\n')[0]
             url = first_line.split()[1]
         except:
-            url = "UNKNOWN"
+            pass
             
+        # 1. MEKANISME CACHE HIT (Langkah 4)
         with CACHE_LOCK:
             if url in CACHE:
-                log_proxy("TCP", client_addr, TARGET_WEB_SERVER_IP, "CACHE HIT", len(CACHE[url]), time.time() - start_time)
+                process_time = time.time() - start_time
+                log_proxy(client_addr[0], url, "HIT", process_time)
                 client_socket.sendall(CACHE[url])
                 return
                 
+        # 2. MEKANISME CACHE MISS / FORWARDING (Langkah 2 & 3)
         server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server_socket.settimeout(5)
         
@@ -58,66 +60,66 @@ def handle_tcp_client(client_socket, client_addr):
                 response += chunk
                 
             if response:
+                # Disimpan ke memori lokal proxy dengan aman tanpa race condition (Langkah 6)
                 with CACHE_LOCK:
                     CACHE[url] = response
                     
                 client_socket.sendall(response)
-                log_proxy("TCP", client_addr, TARGET_WEB_SERVER_IP, "CACHE MISS / FORWARD", len(response), time.time() - start_time)
+                process_time = time.time() - start_time
+                log_proxy(client_addr[0], url, "MISS", process_time)
                 
+        # 3. MEKANISME PENANGANAN / PROPAGASI GALAT (Langkah 5)
         except socket.timeout:
-            error_msg = b"HTTP/1.1 504 Gateway Timeout\r\n\r\n"
+            error_msg = b"HTTP/1.1 504 Gateway Timeout\r\nContent-Type: text/html\r\nContent-Length: 29\r\n\r\n<h1>504 Gateway Timeout</h1>"
             client_socket.sendall(error_msg)
-            log_proxy("TCP", client_addr, TARGET_WEB_SERVER_IP, "504 TIMEOUT", 0, time.time() - start_time)
-        except Exception as e:
-            error_msg = b"HTTP/1.1 502 Bad Gateway\r\n\r\n"
+            process_time = time.time() - start_time
+            log_proxy(client_addr[0], url, "504 Gateway Timeout", process_time)
+            
+        except Exception:
+            error_msg = b"HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/html\r\nContent-Length: 25\r\n\r\n<h1>502 Bad Gateway</h1>"
             client_socket.sendall(error_msg)
-            log_proxy("TCP", client_addr, TARGET_WEB_SERVER_IP, f"502 ERROR ({e})", 0, time.time() - start_time)
+            process_time = time.time() - start_time
+            log_proxy(client_addr[0], url, "502 Bad Gateway", process_time)
             
     except Exception as e:
-        print(f"[-] Error Proxy TCP: {e}")
+        print(f"[-] Error internal proxy: {e}")
     finally:
-        if client_socket: client_socket.close()
+        client_socket.close()
         if server_socket: server_socket.close()
 
 def start_tcp_proxy():
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind((PROXY_IP, PROXY_TCP_PORT))
-    server.listen(10)
-    print(f"[*] Proxy TCP berjalan di {PROXY_IP}:{PROXY_TCP_PORT}")
+    server.listen(15)
     
     while True:
-        client, addr = server.accept()
-        t = threading.Thread(target=handle_tcp_client, args=(client, addr))
-        t.daemon = True
-        t.start()
+        try:
+            client, addr = server.accept()
+            t = threading.Thread(target=handle_tcp_client, args=(client, addr))
+            t.daemon = True
+            t.start()
+        except Exception:
+            break
 
-# HANDLER UDP
 def handle_udp_packet(data, client_addr, proxy_udp_socket):
-    start_time = time.time()
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     server_socket.settimeout(2)
-    
     try:
+        # Lempar paket dari Client Arrum ke Web Server Chila
         server_socket.sendto(data, (TARGET_WEB_SERVER_IP, TARGET_UDP_SERVER_PORT))
-        
+        # Terima jawaban echo dari Web Server Chila
         response, _ = server_socket.recvfrom(BUFFER_SIZE)
-        
+        # Kembalikan jawaban ke Client Arrum
         proxy_udp_socket.sendto(response, client_addr)
-        
-        log_proxy("UDP", client_addr, TARGET_WEB_SERVER_IP, "FORWARDED", len(data), time.time() - start_time)
-        
     except socket.timeout:
-        log_proxy("UDP", client_addr, TARGET_WEB_SERVER_IP, "DROP (TIMEOUT)", len(data), time.time() - start_time)
-    except Exception as e:
-        print(f"[-] Error UDP Forward: {e}")
+        pass
     finally:
         server_socket.close()
 
 def start_udp_proxy():
     server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     server.bind((PROXY_IP, PROXY_UDP_PORT))
-    print(f"[*] Proxy UDP berjalan di {PROXY_IP}:{PROXY_UDP_PORT}")
     
     while True:
         try:
@@ -125,12 +127,17 @@ def start_udp_proxy():
             t = threading.Thread(target=handle_udp_packet, args=(data, addr, server))
             t.daemon = True
             t.start()
-        except Exception as e:
-            print(f"[-] Error Main UDP Proxy: {e}")
+        except Exception:
+            break
 
 if __name__ == '__main__':
-    t_tcp = threading.Thread(target=start_tcp_proxy)
-    t_udp = threading.Thread(target=start_udp_proxy)
+    # LOG PERTAMA: Wajib memprint kalimat saklek pesanan lembar modul Langkah 1
+    print("\n" + "="*65)
+    print(f"Proxy listening on port {PROXY_TCP_PORT}")
+    print("="*65 + "\n")
+    
+    t_tcp = threading.Thread(target=start_tcp_proxy, name="Proxy-TCP-Main")
+    t_udp = threading.Thread(target=start_udp_proxy, name="Proxy-UDP-Main")
     
     t_tcp.start()
     t_udp.start()

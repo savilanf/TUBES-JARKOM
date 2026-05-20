@@ -80,7 +80,7 @@ Arrum bertindak sebagai eksekutor utama di terminal CMD dengan mengetikkan perin
 ## 🏁 FASE 4: EVALUASI AKHIR & PEMBUKTIAN VISUAL WIRESHARK
 
 1. **Nyalakan Ulang Server:** Chila jalankan kembali server utamanya (`python webserver.py`).
-2. **Verifikasi Visual Web:** Arrum membuka browser Google Chrome di laptopnya, lalu mengetikkan URL IP milik Dilla di kolom pencarian: `http://192.168.18.73:8080/index.html`. Halaman web kelompok kalian akan tampil secara visual dengan utuh dan cantik.
+2. **Verifikasi Visual Web:** Arrum membuka browser Google Chrome di laptopnya, lalu mengetikkan URL IP milik Dilla di kolom pencarian: `http://192.168.100.228:8080/index.html`. Halaman web kelompok kalian akan tampil secara visual dengan utuh dan cantik.
 3. **Kunci Rekaman Wireshark:** Dilla kembali ke aplikasi Wireshark, lalu klik **Tombol Kotak Merah (Stop Capture)** di pojok kiri atas untuk mengunci data.
 4. **Tunjukkan Hasil Analisis Jalur ke Aslab:**
    * Di Wireshark Dilla, klik menu bagian atas: **Statistics** ➡️ **Conversations**.
