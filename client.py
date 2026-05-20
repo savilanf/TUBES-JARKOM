@@ -6,8 +6,7 @@ import threading
 # CONFIGURASI CLIENT
 TARGET_IP   = "192.168.100.228"      # IP laptop Dilla (Proxy Server)
 TCP_PORT    = 8080             # Port TCP Proxy
-UDP_PORT    = 9050             # Port UDP Echo Server
-# ntar kalo coba bareng" ganti 9000
+UDP_PORT    = 9000             # Port UDP Echo Server
 
 BUFFER_SIZE = 4096             # Buffer size untuk menerima data
 

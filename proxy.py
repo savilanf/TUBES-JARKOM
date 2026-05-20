@@ -9,8 +9,7 @@ TARGET_UDP_SERVER_PORT = 9000            # Port UDP Web Server [cite: 31]
 
 PROXY_IP = "0.0.0.0"                     # TETAPKAN "0.0.0.0" agar Proxy mau menerima koneksi dari laptop client Arrum
 PROXY_TCP_PORT = 8080                    # Port TCP Proxy Server [cite: 26]
-PROXY_UDP_PORT = 9050                    # Port UDP Proxy Server [cite: 31]
-# ntar kalo coba bareng" ganti 9000 
+PROXY_UDP_PORT = 9000                # Port UDP Proxy Server [cite: 31]
 
 BUFFER_SIZE = 4096
 
