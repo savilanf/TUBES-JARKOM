@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tugas Besar Jaringan Komputer</title>
+
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            text-align: center;
+            background: #eaf6ff; 
+            margin-top: 100px;
+        }
+
+        h1 {
+            color: #5b8db8; 
+        }
+
+        p {
+            color: #4f6d8a;
+            font-size: 18px;
+        }
+
+        .box {
+            background: #ffffff;
+            padding: 30px;
+            margin: auto;
+            width: 50%;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(135, 206, 235, 0.3);
+            border: 2px solid #bfe3ff;
+        }
+
+        #time {
+            color: #6c9bcf;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="box">
+
+    <h1>Web Server Berhasil!</h1>
+
+    <p>
+        Client → Proxy → Web Server sudah berjalan.
+    </p>
+
+    <p>
+        <b>Tugas Besar Jaringan Komputer</b>
+    </p>
+
+</div>
+
+<br>
+
+<p>
+    Waktu akses:
+    <span id="time"></span>
+</p>
+
+<script>
+document.getElementById("time").innerHTML =
+new Date().toLocaleString();
+</script>
+
+</body>
+</html>
