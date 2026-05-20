@@ -8,7 +8,7 @@ import math
 TARGET_IP   = "127.0.0.1"           # IP laptop Dilla (Proxy Server)
 TCP_PORT    = 8080                  # Port TCP Proxy (Sesuai Langkah 4 Browser)
 UDP_PORT    = 9000                  # Port UDP Proxy
-BUFFER_SIZE = 4096                  # Buffer size bawaan tugas kelompok
+BUFFER_SIZE = 4096                  # Buffer size bawaan
 
 def tcp_request(file_path="/index.html", label="Client"):
     """Fungsi Request TCP untuk Langkah 1: Menampilkan full response HTML di terminal"""

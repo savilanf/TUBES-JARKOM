@@ -8,7 +8,7 @@ SERVER_IP = "0.0.0.0"  # Menerima koneksi dari luar (Proxy Dilla)
 TCP_PORT = 8000        # Port TCP utama untuk HTTP
 UDP_PORT = 9000        # Port UDP untuk QoS Echo
 WWW_DIR = "./www"      # Nama folder tempat menyimpan index.html
-BUFFER_SIZE = 4096
+BUFFER_SIZE = 4096     # Buffer size bawaan
 
 def get_timestamp():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -130,7 +130,6 @@ if __name__ == '__main__':
     if not os.path.exists(WWW_DIR):
         os.makedirs(WWW_DIR)
         
-    # LOG PERTAMA: Wajib memprint kalimat saklek pesanan lembar modul Langkah 1
     print("\n" + "="*60)
     print(f"Server running on port {TCP_PORT}/{UDP_PORT}")
     print("="*60 + "\n")

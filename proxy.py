@@ -10,7 +10,7 @@ TARGET_UDP_SERVER_PORT = 9000            # Port UDP Web Server (Sesuai modul waj
 PROXY_IP = "0.0.0.0"                     # Menerima koneksi dari luar (Laptop Arrum)
 PROXY_TCP_PORT = 8080                    # Port TCP Proxy Server
 PROXY_UDP_PORT = 9000                    # UDP Proxy mendengarkan di port 9000
-BUFFER_SIZE = 4096
+BUFFER_SIZE = 4096                       # Buffer size bawaan
 
 CACHE = {}
 CACHE_LOCK = threading.Lock()
@@ -131,7 +131,6 @@ def start_udp_proxy():
             break
 
 if __name__ == '__main__':
-    # LOG PERTAMA: Wajib memprint kalimat saklek pesanan lembar modul Langkah 1
     print("\n" + "="*65)
     print(f"Proxy listening on port {PROXY_TCP_PORT}")
     print("="*65 + "\n")
